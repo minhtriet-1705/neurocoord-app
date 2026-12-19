@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NeuroCoord-PD</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <button id="backBtn" class="back" hidden aria-label="Go back">&#8249; Back</button>
+  <div class="brand">NeuroCoord<span>PD</span></div>
+  <button id="statusPills" class="pills" data-go="sensors" aria-label="Sensor status"></button>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="screen" data-screen="home">
+    <h1 id="greeting">Hello!</h1>
+    <p class="lead">What would you like to do?</p>
+    <button class="big primary" data-go="check">
+      <svg viewBox="0 0 24 24" class="ico"><circle cx="13" cy="4" r="2"/><path d="M10 22l2-7 3 3v6M8 12l3-4 3 1 2 4 3 1M11 8l-2 6"/></svg>
+      Check my walking
+    </button>
+    <button class="big" data-go="start">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M5 20h14M8 20l3-9 4 2M11 11l1-4"/><circle cx="13" cy="4" r="2"/></svg>
+      Check my first step
+    </button>
+    <button class="big" data-go="exercises">
+      <svg viewBox="0 0 24 24" class="ico"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      My exercises
+    </button>
+    <div class="links">
+      <button class="link" data-go="camera">Camera test</button>
+      <button class="link" data-go="sensors">Sensor setup</button>
+      <button class="link" data-go="history">History</button>
+    </div>
+  </section>
+
+  <!-- WALKING CHECK (P1-P4) -->
+  <section class="screen" data-screen="check">
+    <h1>Walking check</h1>
+    <div id="checkNeed" class="notice" hidden>
+      <p>The sensors are not connected.</p>
+      <button class="mid" data-go="sensors">Connect sensors</button>
+    </div>
+    <ol class="steps">
+      <li>Put the sensors on your wrist and your <b>other</b> leg.</li>
+      <li>Stand up.</li>
+      <li>Press <b>Start</b>. Walk normally.</li>
+      <li>Stop when you hear <b>"Done"</b>.</li>
+    </ol>
+    <div class="count-wrap">
+      <div id="countdown" class="countdown">40</div>
+      <div id="countLabel" class="count-label">seconds</div>
+    </div>
+    <canvas id="checkChart" class="chart small"></canvas>
+    <button id="checkStart" class="big primary">Start</button>
+  </section>
+
+  <!-- FIRST STEP TEST (P5) -->
+  <section class="screen" data-screen="start">
+    <h1>First step check</h1>
+    <div id="startNeed" class="notice" hidden>
+      <p>The leg sensor is not connected.</p>
+      <button class="mid" data-go="sensors">Connect sensors</button>
+    </div>
+    <ol class="steps">
+      <li>Stand still next to a chair.</li>
+      <li>When you see <b>GO</b>, take one step forward.</li>
+      <li>Step back and stand still.</li>
+      <li>We do this <b>5 times</b>.</li>
+    </ol>
+    <div id="startBanner" class="banner" hidden></div>
+    <p id="startTrial" class="center-note"></p>
+    <button id="startBtn" class="big primary">Start</button>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" data-screen="result">
+    <div id="resultCard" class="result-card">
+      <div class="result-icon" id="resultIcon"></div>
+      <h1 id="resultTitle"></h1>
+      <p id="resultText"></p>
+      <ul id="resultAlso" class="also"></ul>
+      <button class="mid ghost" id="resultSpeak">&#128266; Read aloud</button>
+    </div>
+    <h2>Today's session</h2>
+    <div id="resultExercises" class="ex-list"></div>
+    <button class="big primary" id="resultStartSession">Start today's session</button>
+    <details class="therapist">
+      <summary>Details for the therapist</summary>
+      <table id="metricsTable"></table>
+      <ul id="metricsNotes" class="notes"></ul>
+    </details>
+    <button class="big" data-go="home">Home</button>
+  </section>
+
+  <!-- EXERCISE LIST -->
+  <section class="screen" data-screen="exercises">
+    <h1>My exercises</h1>
+    <p id="exIntro" class="lead"></p>
+    <div id="exRecommended" class="ex-list"></div>
+    <button class="big primary" id="exStartSession">Start today's session</button>
+    <h2>All exercises</h2>
+    <div id="exAll" class="ex-list"></div>
+  </section>
+
+  <!-- EXERCISE PLAYER -->
+  <section class="screen" data-screen="player">
+    <p id="plProgress" class="progress-note"></p>
+    <h1 id="plTitle"></h1>
+    <p id="plSubtitle" class="subtitle"></p>
+    <p class="safety">&#9888; <span id="plSafety"></span></p>
+    <p id="plView" class="view-hint" hidden></p>
+
+    <div class="player-grid">
+      <div class="figure-box" id="plFigure"></div>
+      <ol class="steps big-steps" id="plSteps"></ol>
+    </div>
+
+    <div class="controls">
+      <button class="mid" id="plSpeak">&#128266; Read aloud</button>
+      <button class="mid" id="plBeat">&#9835; Beat: off</button>
+      <button class="mid" id="plCam">&#128247; Camera coach</button>
+    </div>
+
+    <div id="plBanner" class="banner" hidden></div>
+    <button class="big primary" id="plCueStart" hidden>Start</button>
+
+    <div id="plCamBox" class="cam-box" hidden>
+      <div class="cam-stage">
+        <video id="plVideo" playsinline muted></video>
+        <canvas id="plCanvas"></canvas>
+      </div>
+      <div id="plCamMsg" class="cam-msg"></div>
+    </div>
+
+    <div id="plRest" class="rest-box" hidden>
+      <h2>Rest. Sit down.</h2>
+      <div id="plRestCount" class="reps">30</div>
+      <button class="mid" id="plRestSkip">I am ready</button>
+    </div>
+
+    <div class="rep-box">
+      <div id="plSet" class="set-info"></div>
+      <div><span id="plReps" class="reps">0</span> <span class="of">of <span id="plTarget">10</span></span></div>
+      <div id="plRepLabel" class="rep-label">steps</div>
+      <div class="bar"><div id="plBar"></div></div>
+      <div id="plCueInfo" class="cue-info"></div>
+    </div>
+    <button class="big" id="plPlus">+1</button>
+    <button class="big primary" id="plDone">I am done</button>
+  </section>
+
+  <!-- WELL DONE -->
+  <section class="screen" data-screen="welldone">
+    <div class="result-card good">
+      <div class="result-icon">&#10003;</div>
+      <h1>Well done!</h1>
+      <p id="wdText"></p>
+    </div>
+    <button class="big primary" id="wdNext">Next exercise</button>
+    <button class="big" data-go="home">Home</button>
+  </section>
+
+  <!-- CAMERA TEST -->
+  <section class="screen" data-screen="camera">
+    <h1>Camera test</h1>
+    <p class="lead">For testing the camera checks. Stand 2 to 3 metres from the camera so your whole body is visible.</p>
+    <label class="field">Exercise check
+      <select id="camType">
+        <option value="E1">E1 Cross march (standing)</option>
+        <option value="E1s">E1 Cross march (seated)</option>
+        <option value="E2">E2 Seated cross touch</option>
+        <option value="E3">E3 Big arm swings (side view)</option>
+        <option value="E4">E4 Reach for the shelf</option>
+        <option value="E5">E5 Step to the line (side view)</option>
+      </select>
+    </label>
+    <div class="cam-box">
+      <div class="cam-stage">
+        <video id="camVideo" playsinline muted></video>
+        <canvas id="camCanvas"></canvas>
+      </div>
+      <div id="camMsg" class="cam-msg"></div>
+    </div>
+    <div class="rep-box"><span id="camReps" class="reps">0</span> <span class="rep-label">counted</span></div>
+    <button class="big primary" id="camToggle">Start camera</button>
+  </section>
+
+  <!-- SENSOR SETUP -->
+  <section class="screen" data-screen="sensors">
+    <h1>Sensor setup</h1>
+    <p id="bleSupport" class="notice" hidden></p>
+
+    <div class="sensor-grid">
+      <div class="sensor-card" data-role="wrist">
+        <h2>Wrist sensor</h2>
+        <p class="s-status">Not connected</p>
+        <canvas class="chart" id="chartWrist"></canvas>
+        <button class="mid primary s-connect">Connect</button>
+      </div>
+      <div class="sensor-card" data-role="shank">
+        <h2>Leg sensor</h2>
+        <p class="s-status">Not connected</p>
+        <canvas class="chart" id="chartShank"></canvas>
+        <button class="mid primary s-connect">Connect</button>
+      </div>
+    </div>
+    <p class="hint">Lines show gyroscope X / Y / Z (deg/s). Put the wrist sensor on one arm and the leg sensor on the <b>opposite</b> lower leg.</p>
+
+    <div class="demo-box">
+      <h2>Demo mode (no hardware)</h2>
+      <p class="hint">Simulated signals for testing the app and the signal processing.</p>
+      <label class="field">Simulated problem
+        <select id="demoMode">
+          <option value="healthy">No problem</option>
+          <option value="arm_leg_desync">P1 Arm and leg out of rhythm</option>
+          <option value="reduced_arm_swing">P2 Reduced arm swing</option>
+          <option value="short_steps">P3 Small steps</option>
+          <option value="irregular_rhythm">P4 Irregular rhythm</option>
+          <option value="start_hesitation">P5 Start hesitation</option>
+        </select>
+      </label>
+      <button class="mid" id="demoToggle">Start demo</button>
+    </div>
+  </section>
+
+  <!-- HISTORY -->
+  <section class="screen" data-screen="history">
+    <h1>History</h1>
+    <ul id="historyList" class="history"></ul>
+    <button class="mid ghost" id="historyClear">Clear history</button>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" hidden></div>
+
+<script src="js/config.js"></script>
+<script src="js/store.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/ble.js"></script>
+<script src="js/analysis.js"></script>
+<script src="js/exercises.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
